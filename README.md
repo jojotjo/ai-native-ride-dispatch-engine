@@ -15,86 +15,8 @@ A modular, thread-safe ride-dispatch, dynamic pricing, and payment settlement en
 
 ## System Architecture
 
-```mermaid
-classDiagram
-    direction TB
+<img width="5068" height="8192" alt="Ride Payment Strategy Architecture-2026-12-06-111044" src="https://github.com/user-attachments/assets/637583d4-948d-44e9-8ed0-e331f2c9b722" />
 
-    namespace Entry_and_Reporting_Layer {
-        class MainAndReporting {
-            <<main.py / reporting>>
-            +Wires Dependency Injection
-            +Formats Fleet Summaries
-        }
-    }
-
-    namespace Service_and_Domain_Layer {
-        class FleetManager {
-            +add_ride(ride)
-            +total_earnings()
-            +average_rating()
-        }
-
-        class NotificationService {
-            +notify_riders() ThreadPoolExecutor
-        }
-
-        class PaymentProcessor {
-            +process_rides() ThreadPool + Lock
-        }
-
-        class Ride {
-            -ride_id: str
-            -_distance_km: float
-            -fare_strategy: FareStrategy
-            -payment_strategy: PaymentStrategy
-            -is_paid: bool
-            +calculate_fare()
-            +execute_payment()
-        }
-
-        class Notifier {
-            <<ABC>>
-        }
-        class SMSNotifier
-        class EmailNotifier
-
-        class FleetWallet {
-            -_balance: float
-            -_lock: Lock
-        }
-    }
-
-    namespace Strategy_Layer {
-        class FareStrategy {
-            <<ABC>>
-        }
-        class StandardFare
-        class LuxuryFare
-        class SurgeDecorator
-
-        class PaymentStrategy {
-            <<ABC>>
-        }
-        class UPIPayment
-        class CardPayment
-    }
-
-    MainAndReporting --> FleetManager : orchestrates
-    MainAndReporting --> NotificationService : orchestrates
-    MainAndReporting --> PaymentProcessor : orchestrates
-
-    FleetManager --> Ride : manages
-    NotificationService --> Notifier : depends on
-    Notifier <|-- SMSNotifier
-    Notifier <|-- EmailNotifier
-
-    PaymentProcessor --> FleetWallet : settles
-    PaymentProcessor --> Ride : calls
-
-    Ride o-- FareStrategy : delegates
-    Ride o-- PaymentStrategy : delegates
-
-    FareStrategy /ai-native-ride-dispatch-engine.git
 cd ai-native-ride-dispatch-engine
 
 # Install pytest
