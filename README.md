@@ -79,7 +79,6 @@ classDiagram
         class CardPayment
     }
 
-    %% Layer & Service Flows
     MainAndReporting --> FleetManager : orchestrates
     MainAndReporting --> NotificationService : orchestrates
     MainAndReporting --> PaymentProcessor : orchestrates
@@ -92,7 +91,6 @@ classDiagram
     PaymentProcessor --> FleetWallet : settles
     PaymentProcessor --> Ride : calls
 
-    %% Strategy Composition & Inheritance
     Ride o-- FareStrategy : delegates
     Ride o-- PaymentStrategy : delegates
 
