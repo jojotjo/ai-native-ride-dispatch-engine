@@ -7,7 +7,6 @@ if TYPE_CHECKING:
     from stratgies.fare import FareStrategy
     from stratgies.payment import PaymentStrategy
 
-
 class Ride:
 
     def __init__(
