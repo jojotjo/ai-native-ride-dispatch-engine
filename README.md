@@ -15,6 +15,8 @@ A modular, thread-safe ride-dispatch, dynamic pricing, and payment settlement en
 
 ## System Architecture
 
+<!-- <img width="5068" height="8192" alt="Ride Payment Strategy Architecture" src="https://github.com/user-attachments/assets/637583d4-948d-44e9-8ed0-e331f2c9b722" /> -->
+
 ```mermaid
 classDiagram
     direction TB
@@ -94,7 +96,61 @@ classDiagram
     Ride o-- FareStrategy : delegates
     Ride o-- PaymentStrategy : delegates
 
-    FareStrategy /ai-native-ride-dispatch-engine.git
+    FareStrategy <|-- StandardFare
+    FareStrategy <|-- LuxuryFare
+    FareStrategy <|-- SurgeDecorator
+    SurgeDecorator o-- FareStrategy : wraps
+
+    PaymentStrategy <|-- UPIPayment
+    PaymentStrategy <|-- CardPayment
+```
+
+## Project Structure
+
+```text
+ai-native-ride-dispatch-engine/
+├── main.py                         # Application entry point & dependency wiring
+├── exceptions.py                   # Custom domain exceptions (FleetError hierarchy)
+├── .gitignore
+├── models/
+│   ├── __init__.py
+│   ├── ride.py                     # Core Ride entity with encapsulation & idempotent payments
+│   └── wallet.py                   # Thread-safe FleetWallet ledger
+├── strategies/
+│   ├── __init__.py
+│   ├── fare.py                     # FareStrategy ABC, StandardFare, LuxuryFare, SurgeDecorator
+│   ├── payment.py                  # PaymentStrategy ABC, UPIPayment, CardPayment
+│   └── notification.py             # Notifier ABC, SMSNotifier, EmailNotifier
+├── services/
+│   ├── __init__.py
+│   ├── fleet_manager.py            # Active ride registry & fleet analytics
+│   ├── notification_service.py     # Thread-pooled notification dispatcher
+│   ├── payment_processor.py        # Concurrent payment settlement worker
+│   ├── gps_tracker.py              # AsyncIO live GPS ETA broadcaster
+│   └── route_optimizer.py          # Multiprocessing CPU-bound route scorer
+├── reporting/
+│   ├── __init__.py
+│   └── fleet_reporter.py           # Console fleet summary formatter
+└── tests/
+    ├── __init__.py
+    ├── conftest.py                 # Shared Pytest fixtures & mock interfaces
+    ├── test_fare.py                # Parameterized pricing & surge boundary tests
+    ├── test_ride.py                # Domain validation, exception & idempotency tests
+    ├── test_services.py            # Service concurrency & mock/patch isolation tests
+    └── test_unittest_wallet.py     # Standard unittest.TestCase comparison suite
+```
+
+## Getting Started
+
+### Prerequisites
+
+* Python 3.11+
+* `pytest` (for running the test suite)
+
+### Installation & Running the Simulation
+
+```bash
+git clone https://github.com/<your-username>/ai-native-ride-dispatch-engine.git
 cd ai-native-ride-dispatch-engine
 
 # Install pytest
